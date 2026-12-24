@@ -29,7 +29,7 @@ jobs:
           manifest-file: .release-please-manifest.json
       - name: Create initial release
         id: bootstrap
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore: bootstrap')
+        if: "${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore: bootstrap') }}"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION_INPUT: ${{ inputs.version }}
