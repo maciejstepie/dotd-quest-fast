@@ -18,22 +18,22 @@ permissions:
 
 jobs:
   release-please:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      startsWith(github.event.head_commit.message, 'feat:') ||
-      startsWith(github.event.head_commit.message, 'feat(') ||
-      startsWith(github.event.head_commit.message, 'fix:') ||
-      startsWith(github.event.head_commit.message, 'fix(') ||
-      startsWith(github.event.head_commit.message, 'perf:') ||
-      startsWith(github.event.head_commit.message, 'perf(') ||
-      startsWith(github.event.head_commit.message, 'revert:') ||
-      startsWith(github.event.head_commit.message, 'revert(') ||
-      contains(github.event.head_commit.message, '!:') ||
-      startsWith(github.event.head_commit.message, 'chore: bootstrap')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore: bootstrap')
+      - if: >-
+          github.event_name == 'push' &&
+          (
+            startsWith(github.event.head_commit.message, 'feat:') ||
+            startsWith(github.event.head_commit.message, 'feat(') ||
+            startsWith(github.event.head_commit.message, 'fix:') ||
+            startsWith(github.event.head_commit.message, 'fix(') ||
+            startsWith(github.event.head_commit.message, 'perf:') ||
+            startsWith(github.event.head_commit.message, 'perf(') ||
+            startsWith(github.event.head_commit.message, 'revert:') ||
+            startsWith(github.event.head_commit.message, 'revert(') ||
+            contains(github.event.head_commit.message, '!:')
+          )
         uses: googleapis/release-please-action@v4
         id: release
         with:
