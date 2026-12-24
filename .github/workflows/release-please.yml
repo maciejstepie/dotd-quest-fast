@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish; must match package.json
+        required: true
+        default: 1.2.0
+        type: string
 
 permissions:
   contents: write
@@ -11,37 +18,89 @@ permissions:
 
 jobs:
   release-please:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.head_commit.message, 'feat:') ||
+      startsWith(github.event.head_commit.message, 'feat(') ||
+      startsWith(github.event.head_commit.message, 'fix:') ||
+      startsWith(github.event.head_commit.message, 'fix(') ||
+      startsWith(github.event.head_commit.message, 'perf:') ||
+      startsWith(github.event.head_commit.message, 'perf(') ||
+      startsWith(github.event.head_commit.message, 'revert:') ||
+      startsWith(github.event.head_commit.message, 'revert(') ||
+      contains(github.event.head_commit.message, '!:') ||
+      startsWith(github.event.head_commit.message, 'chore: bootstrap')
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: actions/checkout@v4
+      - if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'chore: bootstrap')
+        uses: googleapis/release-please-action@v4
         id: release
         with:
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
+      - name: Create initial release
+        id: bootstrap
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore: bootstrap')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          version=$(jq -r '.version' package.json)
+          if [ -n "$VERSION_INPUT" ] && [ "$VERSION_INPUT" != "$version" ]; then
+            echo "::error::Requested version must match package.json ($version)"
+            exit 1
+          fi
+
+          tag="v$version"
+          notes=$(awk -v version="$version" '
+            $0 ~ "^## \\[" version "\\]" { found = 1; next }
+            found && /^## \\[/ { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md) || {
+            echo "::error::Could not find version $version in CHANGELOG.md"
+            exit 1
+          }
+
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes "$notes"
+          fi
+
+          archive="dotd-quest-fast-$tag.zip"
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$archive"; then
+            echo "needs_build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_build=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
       - if: ${{ steps.release.outputs.release_created }}
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.release.outputs.tag_name }}
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         uses: pnpm/action-setup@v4
         with:
           version: 10
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         run: pnpm install --frozen-lockfile
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         run: pnpm run build
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         name: Package extension
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name || steps.bootstrap.outputs.tag_name }}
         run: |
           cd build
-          zip -r "../dotd-quest-fast-${{ steps.release.outputs.tag_name }}.zip" .
-      - if: ${{ steps.release.outputs.release_created }}
+          zip -r "../dotd-quest-fast-${RELEASE_TAG}.zip" .
+      - if: steps.release.outputs.release_created == 'true' || steps.bootstrap.outputs.needs_build == 'true'
         name: Attach ZIP to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ steps.release.outputs.tag_name }}" "dotd-quest-fast-${{ steps.release.outputs.tag_name }}.zip" --clobber
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name || steps.bootstrap.outputs.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "dotd-quest-fast-${RELEASE_TAG}.zip" --clobber

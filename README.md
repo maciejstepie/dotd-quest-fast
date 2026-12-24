@@ -49,4 +49,5 @@ Or download it as a ZIP and extract it to a folder.
 -   Use Conventional Commits (for example, `fix: update energy display` or `feat: add quest settings`) on `main`.
 -   Release Please opens a release PR with the version and generated `CHANGELOG.md` updates. Merge the PR to publish the GitHub release.
 -   GitHub Actions builds the extension and attaches a ZIP of the `build` folder to the release.
+-   The initial release is bootstrapped by the `chore: bootstrap v1.2.0 release` commit; it creates the matching tag/release and uploads the ZIP. A manual workflow run can retry the release build if needed.
 -   The extension popup's **Check for updates** button compares the installed version with `package.json` on the repository's `main` branch.
