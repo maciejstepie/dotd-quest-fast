@@ -18,7 +18,8 @@ You can load this extension into any Chromium-based browser (such as Chrome, Bra
 
 ## Settings
 
--   Posible switch to render on top of vanilla button by editng boolean value `renderOnButton` in `render.js`.
+-   Click the extension icon to enable or disable the quest button, change the delay between clicks, choose English or Polish, and check for updates.
+-   The helper updates its energy status when the game UI changes and stops a click sequence if energy is no longer available.
 
 ### 1. Download or Clone the Repository
 
@@ -43,6 +44,9 @@ Or download it as a ZIP and extract it to a folder.
 -   The extension should now appear in your browser's extension list.
 -   If you make changes to the code, click the **Reload** button on the extensions page to apply them.
 
-## Know bugs to fix
+## Releases
 
--   Doesn't update the required energy after manually clicking button or when energy is refreshed or when energy updates from potion or interval
+-   Use Conventional Commits (for example, `fix: update energy display` or `feat: add quest settings`) on `main`.
+-   Release Please opens a release PR with the version and generated `CHANGELOG.md` updates. Merge the PR to publish the GitHub release.
+-   GitHub Actions builds the extension and attaches a ZIP of the `build` folder to the release.
+-   The extension popup's **Check for updates** button compares the installed version with `package.json` on the repository's `main` branch.

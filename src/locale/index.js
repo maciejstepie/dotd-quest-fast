@@ -1,16 +1,14 @@
-import en from './en.json' assert { type: "json" };
-import pl from './pl.json' assert { type: "json" };
-
+import en from "./en";
+import pl from "./pl";
 
 const translations = { en, pl };
 
-export default function t(lang, key, vars = {}) {
-	const langData = translations[lang] || translations.en;
-	let text = langData[key] || key;
+export default function t(language, key, variables = {}) {
+	const selected = translations[language] || translations.en;
+	let text = selected[key] ?? translations.en[key] ?? key;
 
-
-	for (const k in vars) {
-		text = text.replace(`{{${k}}}`, vars[k]);
+	for (const [name, value] of Object.entries(variables)) {
+		text = text.split(`{{${name}}}`).join(String(value));
 	}
 
 	return text;

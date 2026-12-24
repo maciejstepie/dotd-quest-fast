@@ -1,11 +1,11 @@
 {
 	"name": "dotd-quest-fast",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Very simple chrome based browser extension to add a button that will allow to click once to perform all required clicks on node.",
 	"main": "index.js",
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",
-		"build": "esbuild src/content.js --bundle --outfile=build/content.js --format=iife  && node -e \"require('fs').copyFileSync('src/manifest.json','build/manifest.json')\" && node -e \"require('fs').copyFileSync('src/style.css','build/style.css')\""
+		"build": "esbuild src/content.js --bundle --outfile=build/content.js --format=iife && esbuild src/popup.js --bundle --outfile=build/popup.js --format=iife && node -e \"const fs=require('fs'); for (const file of ['manifest.json','style.css','popup.html','popup.css']) fs.copyFileSync('src/'+file,'build/'+file)\""
 	},
 	"repository": {
 		"type": "git",
@@ -20,6 +20,6 @@
 	},
 	"homepage": "https://github.com/maciejstepie/dotd-quest-fast#readme",
 	"devDependencies": {
-		"esbuild": "^0.27.2"
+		"esbuild": "^0.28.2"
 	}
 }

@@ -1,0 +1,12 @@
+{
+	"packages": {
+		".": {
+			"release-type": "node",
+			"package-name": "dotd-quest-fast",
+			"extra-files": [
+				"src/manifest.json",
+				"build/manifest.json"
+			]
+		}
+	}
+}

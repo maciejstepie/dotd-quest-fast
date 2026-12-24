@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Quest Button Checker</title>
+	<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+	<main>
+		<header class="popup-header">
+			<div>
+				<p class="eyebrow" data-i18n="eyebrow">QUEST COMPANION</p>
+				<h1 data-i18n="title">Quest Button Checker</h1>
+			</div>
+			<span class="brand-mark" aria-hidden="true">Q</span>
+		</header>
+
+		<section class="settings-card" aria-labelledby="settings-heading">
+			<h2 id="settings-heading" data-i18n="settings">Settings</h2>
+			<label class="toggle-row" for="enabled">
+				<span class="setting-copy">
+					<span class="setting-title" data-i18n="enabled">Enable quest button</span>
+					<span class="setting-hint" data-i18n="enabledHint">Add a one-click quest action</span>
+				</span>
+				<span class="switch-control">
+					<input id="enabled" type="checkbox">
+					<span class="switch-track" aria-hidden="true"></span>
+				</span>
+			</label>
+
+			<div class="field">
+				<div class="field-heading">
+					<label for="click-delay" data-i18n="delay">Delay between clicks</label>
+					<output id="delay-value" for="click-delay">250 ms</output>
+				</div>
+				<input id="click-delay" type="range" min="0" max="1000" step="50">
+				<p class="setting-hint" data-i18n="delayHint">Pause between each action</p>
+			</div>
+
+			<label class="field" for="language">
+				<span class="field-heading" data-i18n="language">Language</span>
+				<select id="language">
+					<option value="en">English</option>
+					<option value="pl">Polski</option>
+				</select>
+			</label>
+			<p id="settings-status" class="status" role="status" aria-live="polite"></p>
+		</section>
+
+		<section class="updates-card" aria-labelledby="updates-heading">
+			<div class="updates-heading">
+				<h2 id="updates-heading" data-i18n="updates">Updates</h2>
+				<span class="version-chip"><span data-i18n="version">Installed version:</span> <span id="current-version"></span></span>
+			</div>
+			<button id="check-update" type="button" data-i18n="checkUpdate">Check for updates</button>
+			<p id="update-status" class="status" role="status" aria-live="polite"></p>
+		</section>
+
+		<footer>
+			<a id="release-link" href="https://github.com/maciejstepie/dotd-quest-fast/releases" target="_blank" rel="noopener noreferrer" data-i18n="releases">View releases</a>
+		</footer>
+	</main>
+	<script src="popup.js"></script>
+</body>
+</html>
